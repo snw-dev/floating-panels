@@ -81,4 +81,4 @@ It's custom code on top of three.js.
 
 ## Licence
 
-MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au).
+MIT. See `LICENSE`. Made by [SNW Labs](https://snw.com.au). Co-author: [bellidux-dev](https://github.com/bellidux-dev).
