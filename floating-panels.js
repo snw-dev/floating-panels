@@ -32,15 +32,18 @@ const PALETTES = {
 };
 
 const DEFAULTS = {
-  /** Screenshots for the screen panels, in order: URL, canvas/image, or { light, dark }. */
+  /**
+   * Screenshots for the screen panels, in order: URL, canvas/image, or { light, dark }.
+   * @type {Array<string | HTMLCanvasElement | HTMLImageElement | { light?: any, dark?: any }>}
+   */
   screens: [],
-  /** 'light', 'dark' or 'auto' (follows the system setting). */
+  /** 'light', 'dark' or 'auto' (follows the system setting). @type {'light' | 'dark' | 'auto'} */
   theme: 'auto',
   /** Accent colour for the centrepiece and its glow. */
   accent: '#ff4b26',
-  /** Colour overrides per theme, e.g. { dark: { bg: '#000' } }. */
+  /** Colour overrides per theme, e.g. { dark: { bg: '#000' } }. @type {{ light?: object, dark?: object }} */
   palettes: {},
-  /** true = a spinning accent cube; false = nothing; or pass your own THREE.Object3D. */
+  /** true = a spinning accent cube; false = nothing; or pass your own THREE.Object3D. @type {boolean | object} */
   centerpiece: true,
   /** Lean toward the pointer. */
   pointer: true,
