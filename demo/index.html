@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>floating-panels demo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 17px/1.6 system-ui, sans-serif;
+        color: #18181b;
+        background: #fafaf9;
+      }
+      body.dark {
+        color: #fafafa;
+        background: #0b0b0c;
+      }
+      #scene {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+      }
+      header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 14px 32px;
+      }
+      header a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header a:first-child {
+        margin-right: auto;
+        letter-spacing: 0.04em;
+      }
+      header .cta {
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: #0b0b0c;
+        color: #fff;
+      }
+      .dark header .cta {
+        background: #fff;
+        color: #0b0b0c;
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 22vh 32px 0;
+        min-height: 200vh;
+      }
+      h1 {
+        max-width: 9em;
+        font-size: clamp(44px, 7vw, 84px);
+        line-height: 0.95;
+        margin: 0 0 20px;
+      }
+      h1 span {
+        color: #ff4b26;
+      }
+      p {
+        max-width: 30em;
+      }
+      button {
+        margin-top: 12px;
+        padding: 10px 18px;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header>
+      <a href="https://snw.com.au/"><strong>SNW LABS</strong></a>
+      <a href="https://snw.com.au/">Home</a>
+      <a href="https://snw.com.au/work">Work</a>
+      <a href="https://snw.com.au/about">About</a>
+      <a href="https://snw.com.au/demos">Demos</a>
+      <a href="https://snw.com.au/contact">Contact</a>
+      <a class="cta" href="https://snw.com.au/contact?topic=web">Start a project</a>
+    </header>
+
+    <main>
+      <h1>Your apps, <span>floating in 3D.</span></h1>
+      <p>
+        Move the pointer and the scene leans with you. Scroll and it eases back. These screens are
+        drawn in code for the demo; pass your own screenshots instead.
+      </p>
+      <button id="theme" type="button">Switch to dark</button>
+    </main>
+
+    <script src="../floating-panels.global.js"></script>
+    <script type="module">
+      // three.js comes from a CDN here so the demo runs straight from disk. In a project:
+      //   npm i three   and   import * as THREE from 'three'
+      import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js';
+
+      // Mock app screens drawn on canvases, light and dark.
+      function screen(kind, dark, w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        const bg = dark ? '#16161a' : '#ffffff';
+        const fg = dark ? '#2c2c33' : '#ececef';
+        const ink = dark ? '#e4e4e7' : '#27272a';
+        g.fillStyle = bg;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = ink;
+        g.font = `600 ${w * 0.075}px system-ui`;
+        g.fillText(kind, w * 0.08, h * 0.09);
+        g.fillStyle = '#ff4b26';
+        g.beginPath();
+        g.arc(w * 0.86, h * 0.07, w * 0.05, 0, Math.PI * 2);
+        g.fill();
+        const box = (x, y, bw, bh, color = fg) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.roundRect(x, y, bw, bh, w * 0.04);
+          g.fill();
+        };
+        if (kind === 'Weather') {
+          g.fillStyle = ink;
+          g.font = `300 ${w * 0.3}px system-ui`;
+          g.fillText('21°', w * 0.08, h * 0.32);
+          for (let i = 0; i < 5; i++) box(w * 0.08, h * (0.42 + i * 0.1), w * 0.84, h * 0.075);
+        } else if (kind === 'Chats') {
+          for (let i = 0; i < 7; i++) {
+            box(w * 0.08, h * (0.16 + i * 0.11), w * 0.14, w * 0.14, i % 3 ? fg : '#ff4b26');
+            box(w * 0.28, h * (0.17 + i * 0.11), w * (0.4 + (i % 3) * 0.12), h * 0.025);
+            box(w * 0.28, h * (0.205 + i * 0.11), w * 0.36, h * 0.02);
+          }
+        } else if (kind === 'Cameras') {
+          for (let i = 0; i < 4; i++) box(w * (0.05 + (i % 2) * 0.46), h * (0.18 + Math.floor(i / 2) * 0.4), w * 0.44, h * 0.36, dark ? '#24242a' : '#dcdce0');
+        } else {
+          g.strokeStyle = '#ff4b26';
+          g.lineWidth = w * 0.015;
+          g.beginPath();
+          for (let i = 0; i <= 20; i++) g.lineTo(w * (0.08 + i * 0.042), h * (0.45 - Math.sin(i / 3) * 0.12 - i * 0.004));
+          g.stroke();
+          for (let i = 0; i < 4; i++) box(w * 0.08, h * (0.6 + i * 0.09), w * 0.84, h * 0.065);
+        }
+        return c;
+      }
+      const pair = (kind, w, h) => ({ light: screen(kind, false, w, h), dark: screen(kind, true, w, h) });
+
+      const scene = FloatingPanels.floatingPanels(THREE, document.getElementById('scene'), {
+        theme: 'light',
+        screens: [pair('Weather', 300, 676), pair('Chats', 300, 676), pair('Cameras', 600, 356), pair('Radar', 300, 676)],
+      });
+
+      const btn = document.getElementById('theme');
+      btn.addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark');
+        btn.textContent = isDark ? 'Switch to light' : 'Switch to dark';
+        scene?.setTheme(isDark ? 'dark' : 'light');
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "floating-panels",
+  "version": "1.0.0",
+  "description": "A 3D hero background of app screens floating in a foggy space, with pointer parallax and scroll. Built on three.js.",
+  "type": "module",
+  "main": "floating-panels.js",
+  "module": "floating-panels.js",
+  "files": [
+    "floating-panels.js",
+    "floating-panels.global.js"
+  ],
+  "keywords": [
+    "three",
+    "threejs",
+    "hero",
+    "3d",
+    "background",
+    "parallax"
+  ],
+  "homepage": "https://snw.com.au/demos/floating-panels",
+  "author": "SNW Labs (https://snw.com.au)",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.150.0"
+  }
+}
